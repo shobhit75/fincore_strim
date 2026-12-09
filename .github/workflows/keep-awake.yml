@@ -1,0 +1,21 @@
+name: Keep Streamlit app awake
+
+on:
+  schedule:
+    - cron: "11 */2 * * *"   # every 2 hours (UTC); GitHub often delays scheduled runs, and Streamlit sleeps apps after ~12h idle
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KEEP_AWAKE_URL: https://fincorestrim-rqbdkfcuxgqeg4fhya8qzh.streamlit.app/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python keep_awake.py || python keep_awake.py   # one retry if the first wake attempt fails
